@@ -11,8 +11,9 @@ const uid=()=>crypto.randomUUID();
 const err=m=>{throw new Error(m)};
 const roleDept=(x,u)=>u.role!=='officer'||x.department._id===u.department;
 async function demo(path,method,body,u){
- const db=store(),[resource,id,action]=path.replace(/^\//,'').split('/'),list=db[resource],item=list?.find(x=>x._id===id);
+ const db=store();db.staff??=[{_id:'demo-staff-1',name:'Demo Lecturer',email:'lecturer@example.test',jobTitle:'Lecturer',requestedOffice:'Examinations Office',staffStatus:'pending',createdAt:dat(-1)}];const [resource,id,action]=path.replace(/^\//,'').split('/'),list=db[resource],item=list?.find(x=>x._id===id);
  if(path==='/auth/me')return u;
+ if(resource==='staff'){if(u.role!=='admin')err('Permission denied.');if(method==='GET')return db.staff;if(method==='PATCH'){if(!item)err('Staff not found.');item.staffStatus=body.status;item.department=body.status==='approved'?db.departments.find(x=>x._id===body.department):null;save(db);return item;}}
  const dep=d=>db.departments.find(x=>x._id===d);
  const getList=()=>resource==='complaints'?list.filter(x=>u.role==='student'?x.student.id===u.id:roleDept(x,u)):resource==='slots'?list.filter(x=>u.role==='student'?(x.status==='open'&&new Date(x.start)>new Date())||x.bookedBy?.id===u.id:roleDept(x,u)):list;
  if(method==='GET'){if(!id)return getList();return getList().find(x=>x._id===id)||err('Record not found.')}
