@@ -1,4 +1,4 @@
-const BASE=import.meta.env.VITE_API_URL||'/api';
+const BASE=import.meta.env.VITE_API_URL||(import.meta.env.PROD?'https://utg-desk-api.onrender.com/api':'/api');
 const demoKey='utgdesk-demo-v1';
 const dat=(days,h=10)=>{const d=new Date();d.setUTCDate(d.getUTCDate()+days);d.setUTCHours(h,0,0,0);return d.toISOString()};
 const offices=[{_id:'d1',name:'Examinations Office',description:'Missing results, grade corrections and exam-related enquiries.',location:'Faraba Campus · Academic block',categories:['Missing grade','Result correction'],directBooking:true},{_id:'d2',name:'Finance Department',description:'Student fees, receipts and payment confirmations.',location:'Faraba Campus · Administration',categories:['Payment confirmation','Fee discrepancy'],directBooking:true},{_id:'d3',name:'Registry',description:'Registration, student records and transcripts.',location:'Faraba Campus · Administration',categories:['Registration','Student records'],directBooking:true},{_id:'d4',name:'ICT Helpdesk',description:'Student portal, university email and technical support.',location:'Faraba Campus · ICT office',categories:['Portal access','Email issue'],directBooking:true}];

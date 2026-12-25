@@ -58,7 +58,7 @@ All endpoints except health and login/register require a Bearer JWT.
 
 ## Deployment
 
-- **Netlify:** import this GitHub repo. The root netlify.toml sets base frontend, build npm run build, output dist and SPA fallback. Set VITE_API_URL to the deployed backend URL ending /api. No secret belongs in VITE_ variables.
+- **Netlify:** import this GitHub repo. The root netlify.toml sets base frontend, build npm run build, output dist and SPA fallback. The default production API is https://utg-desk-api.onrender.com/api; override VITE_API_URL if deploying to a different backend. No secret belongs in VITE_ variables.
 - **Render:** create a free Node web service from the same repository, root directory backend, build command npm ci, start command npm start. Set MONGODB_URI and JWT_SECRET via Render's private environment configuration. Set CLIENT_ORIGIN to the exact Netlify website URL. Use the Render outbound addresses in Atlas network access settings as appropriate. Confirm /api/health works. For an initial fictional dataset on free Render, set SEED_DEMO=true and the three distinct DEMO_*_PASSWORD variables in Render, then deploy. This is restricted to database utgdesk, inserts only missing records, and must be disabled (SEED_DEMO=false) after the initial successful deploy. Never enable seeding against real university data.
 - **Atlas:** use a dedicated database with a least-privilege database user, not production data. Keep the connection string private.
 - The project is not submission-ready until it is deployed, seeded, tested end-to-end with the real API, and a PDF report has been prepared.
