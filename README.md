@@ -1,1 +1,72 @@
-# utg-desk
+# UTG Desk
+
+**A Web-Based Student Complaint Management and Appointment Scheduling System using MERN**
+
+An original academic prototype for Internet and Web Programming II at UTG. Students can submit complaints and find out whether a visit is necessary before spending time and money travelling to campus. Offices review complaints, communicate requirements and publish appointment availability. This is not an official UTG service; all seeded offices, locations and records are demonstration data.
+
+## Run locally
+
+Requirements: Node.js 20+, npm, MongoDB Atlas database and a separate database user. Copy the two `.env.example` files to `.env` within their respective folders. Never commit secrets.
+
+1. Backend: `cd backend && npm ci`. Set `MONGODB_URI`, `JWT_SECRET` (32+ random characters), `CLIENT_ORIGIN=http://localhost:5173` and optionally `DEMO_PASSWORD` (at least 10 characters).
+2. Run `npm run seed` only against a new demonstration database. This creates fictional offices and demo accounts: student@example.test, officer@example.test, admin@example.test. All use the private password you configured. Never use real student records.
+3. Run `npm run dev` to start the API on http://localhost:5000/api.
+4. New terminal: `cd frontend && npm ci && npm run dev`. Default frontend URL http://localhost:5173.
+5. Run `npm test` in backend and `npm run build` in frontend.
+
+The sign-in screen also offers an explicitly labelled browser-only demo using local storage, independent of the real API. This is useful for UI review but **does not demonstrate the production MERN database connection**.
+
+## Architecture and code organisation
+
+React + Vite + Tailwind CSS → REST API (Express, Node.js, JWT) → Mongoose → MongoDB Atlas.
+
+`frontend/src/api.js` contains API services; routes/pages and React guards are located in `frontend/src/main.jsx`; the styling is in `frontend/src/style.css`. Backend routes delegate to controllers in `backend/src/controllers`, services in `backend/src/services`, Mongoose models and middleware.
+
+## Roles
+
+- **Student**: register/sign in, submit and track complaints, update/delete new complaints, add information when requested, book and cancel appointments.
+- **Officer**: review complaints in assigned office, update statuses and responses, create/edit/delete open availability, mark appointments attended.
+- **Administrator**: view all offices' activity, manage departments (CRUD), manage slots, review complaints.
+
+Registration creates a student role only. Staff and admin accounts are provisioned securely by an administrator/seed, never through public role selection. JWT role permissions are checked on the server.
+
+## Data model
+
+- User: name, email (unique), passwordHash, studentId, role, department reference.
+- Department: name (unique), description, location, categories, directBooking.
+- Complaint: student and department references, title, category, description, status, timestamped logs.
+- Slot: department reference, start, end, status, bookedBy user reference, optional complaint reference, purpose. Unique index on department + start and atomic compare-and-swap booking prevent two students taking the same slot. A cancelled booking returns its future slot to available; cancellation history is not retained in this MVP.
+
+## API endpoint summary
+
+All endpoints except health and login/register require a Bearer JWT.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | /api/health | API health |
+| POST | /api/auth/register | Student registration |
+| POST | /api/auth/login | Login |
+| GET | /api/auth/me | Current profile |
+| GET, POST | /api/departments | List offices; admin creates |
+| GET, PATCH, DELETE | /api/departments/:id | Details; admin updates/deletes |
+| GET, POST | /api/complaints | Scoped list; student submits |
+| GET, PATCH, DELETE | /api/complaints/:id | Details, edit/respond, delete new complaints |
+| GET, POST | /api/slots | Scoped appointments; staff create slots |
+| GET, PATCH, DELETE | /api/slots/:id | Details, change or delete open slot; record attendance |
+| POST | /api/slots/:id/book | Student books an available slot |
+| POST | /api/slots/:id/cancel | Cancel future booking |
+
+## Deployment
+
+- **Netlify:** import this GitHub repo. The root netlify.toml sets base frontend, build npm run build, output dist and SPA fallback. Set VITE_API_URL to the deployed backend URL ending /api. No secret belongs in VITE_ variables.
+- **Render:** create a free Node web service from the same repository, root directory backend, build command npm ci, start command npm start. Set MONGODB_URI and JWT_SECRET via Render's private environment configuration. Set CLIENT_ORIGIN to the exact Netlify website URL. Use the Render outbound addresses in Atlas network access settings as appropriate. Confirm /api/health works.
+- **Atlas:** use a dedicated database with a least-privilege database user, not production data. Keep the connection string private.
+- The project is not submission-ready until it is deployed, seeded, tested end-to-end with the real API, and a PDF report has been prepared.
+
+## Known limitations and future work
+
+Manual slot creation is intentionally simple. Concurrent booking of one slot is atomic, but overlapping distinct new time slots are checked in the application layer rather than with a transaction. No campus SSO, university email verification, file upload, SMS, QR pass, recurring schedules, cross-device browser demo sync or official UTG integration yet. Real API data persists only after MongoDB Atlas is configured. Gambia time (GMT) is used for appointment entry and display.
+
+## Demonstration
+
+Student submits a concern → officer reviews and requests a visit → student selects a matching available slot → officer records attendance and resolves the complaint → dashboards update. Sign in with different demo accounts in separate browser profiles after configuring the real API.

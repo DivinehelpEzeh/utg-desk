@@ -1,0 +1,18 @@
+import 'dotenv/config';
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import helmet from 'helmet';
+import {router} from './routes/index.js';
+import {errorHandler} from './middleware/auth.js';
+import {Department,User,Slot} from './models/index.js';
+if(!process.env.MONGODB_URI||!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32)throw new Error('Configure MONGODB_URI and a JWT_SECRET of at least 32 characters.');
+const app=express();
+app.set('trust proxy',1);
+app.use(helmet(),cors({origin:(origin,cb)=>cb(null,!origin||String(process.env.CLIENT_ORIGIN||'http://localhost:5173').split(',').includes(origin))}),express.json({limit:'50kb'}));
+app.use('/api',router);
+app.use((req,res)=>res.status(404).json({message:'Route not found.'}));
+app.use(errorHandler);
+await mongoose.connect(process.env.MONGODB_URI);
+await Promise.all([Department.init(),User.init(),Slot.init()]);
+app.listen(process.env.PORT||5000,'0.0.0.0',()=>console.log('UTG Desk API running'));
