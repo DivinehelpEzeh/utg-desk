@@ -9,7 +9,7 @@ An original academic prototype for Internet and Web Programming II at UTG. Stude
 Requirements: Node.js 20+, npm, MongoDB Atlas database and a separate database user. Copy the two `.env.example` files to `.env` within their respective folders. Never commit secrets.
 
 1. Backend: `cd backend && npm ci`. Set `MONGODB_URI`, `JWT_SECRET` (32+ random characters), `CLIENT_ORIGIN=http://localhost:5173` and optionally `DEMO_PASSWORD` (at least 10 characters).
-2. Run `npm run seed` only against a new demonstration database. This creates fictional offices and demo accounts: student@example.test, officer@example.test, admin@example.test. All use the private password you configured. Never use real student records.
+2. Run `npm run seed` only against a new demonstration database. This creates fictional offices and demo accounts: student@example.test, officer@example.test, admin@example.test. Set a common local-only DEMO_PASSWORD, or separate DEMO_STUDENT_PASSWORD, DEMO_OFFICER_PASSWORD and DEMO_ADMIN_PASSWORD values. Never use real student records.
 3. Run `npm run dev` to start the API on http://localhost:5000/api.
 4. New terminal: `cd frontend && npm ci && npm run dev`. Default frontend URL http://localhost:5173.
 5. Run `npm test` in backend and `npm run build` in frontend.
@@ -59,7 +59,7 @@ All endpoints except health and login/register require a Bearer JWT.
 ## Deployment
 
 - **Netlify:** import this GitHub repo. The root netlify.toml sets base frontend, build npm run build, output dist and SPA fallback. Set VITE_API_URL to the deployed backend URL ending /api. No secret belongs in VITE_ variables.
-- **Render:** create a free Node web service from the same repository, root directory backend, build command npm ci, start command npm start. Set MONGODB_URI and JWT_SECRET via Render's private environment configuration. Set CLIENT_ORIGIN to the exact Netlify website URL. Use the Render outbound addresses in Atlas network access settings as appropriate. Confirm /api/health works.
+- **Render:** create a free Node web service from the same repository, root directory backend, build command npm ci, start command npm start. Set MONGODB_URI and JWT_SECRET via Render's private environment configuration. Set CLIENT_ORIGIN to the exact Netlify website URL. Use the Render outbound addresses in Atlas network access settings as appropriate. Confirm /api/health works. For an initial fictional dataset on free Render, set SEED_DEMO=true and the three distinct DEMO_*_PASSWORD variables in Render, then deploy. This is restricted to database utgdesk, inserts only missing records, and must be disabled (SEED_DEMO=false) after the initial successful deploy. Never enable seeding against real university data.
 - **Atlas:** use a dedicated database with a least-privilege database user, not production data. Keep the connection string private.
 - The project is not submission-ready until it is deployed, seeded, tested end-to-end with the real API, and a PDF report has been prepared.
 

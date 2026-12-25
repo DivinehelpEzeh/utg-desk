@@ -7,6 +7,7 @@ import {router} from './routes/index.js';
 import {errorHandler} from './middleware/auth.js';
 import {Department,User,Slot} from './models/index.js';
 if(!process.env.MONGODB_URI||!process.env.JWT_SECRET||process.env.JWT_SECRET.length<32)throw new Error('Configure MONGODB_URI and a JWT_SECRET of at least 32 characters.');
+if(process.env.SEED_DEMO==='true')await import('./seed.js');
 const app=express();
 app.set('trust proxy',1);
 app.use(helmet(),cors({origin:(origin,cb)=>cb(null,!origin||String(process.env.CLIENT_ORIGIN||'http://localhost:5173').split(',').includes(origin))}),express.json({limit:'50kb'}));
