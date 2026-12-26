@@ -5,11 +5,9 @@ import {authController as a,departmentController as d,complaintController as c,s
 export const router=Router();
 const authLimit=rateLimit({windowMs:15*60*1000,limit:30,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many requests. Please wait and try again.'}});
 router.get('/health',(req,res)=>res.json({status:'ok',service:'utg-desk-api'}));
-const sendLimit=rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many requests. Please wait and try again.'}});
-router.post('/auth/register',authLimit,sendLimit,a.register);
-router.post('/auth/verify',authLimit,a.verify);
-router.post('/auth/resend',authLimit,sendLimit,a.resend);
-router.post('/auth/staff-request',authLimit,sendLimit,a.requestStaff);
+const registrationLimit=rateLimit({windowMs:15*60*1000,limit:8,standardHeaders:'draft-7',legacyHeaders:false,message:{message:'Too many requests. Please wait and try again.'}});
+router.post('/auth/register',authLimit,registrationLimit,a.register);
+router.post('/auth/staff-request',authLimit,registrationLimit,a.requestStaff);
 router.post('/auth/login',authLimit,a.login);
 router.get('/auth/me',auth,a.me);
 router.use(auth);

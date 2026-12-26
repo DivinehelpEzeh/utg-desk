@@ -24,30 +24,27 @@ React + Vite + Tailwind CSS → REST API (Express, Node.js, JWT) → Mongoose �
 
 ## Roles
 
-- **Student**: register with a matching UTG email/MAT number, verify email with a one-time code, sign in, submit and track complaints, update/delete new complaints, add information when requested, book and cancel appointments.
+- **Student**: register with any valid email, full name, 8-digit MAT number and password, sign in, submit and track complaints, update/delete new complaints, add information when requested, book and cancel appointments.
 - **Officer**: request staff access with any valid email; an administrator must verify their identity and assign a department before sign-in. Review complaints in assigned office, update statuses and responses, create/edit/delete open availability, mark appointments attended.
 - **Administrator**: view all offices' activity, manage departments (CRUD), manage slots, review complaints, approve/decline/revoke staff access requests.
 
-Student registration only accepts two initials + eight-digit MAT number + @utg.edu.gm (the MAT must match) and creates an active account only after email verification. A separate staff request creates a pending officer account without a JWT; only an administrator can approve and assign a department. Administrators are provisioned out of band. JWT permissions and account status are checked on every protected request. The three pre-created fictional assessment accounts may be enabled with ALLOW_DEMO_LOGINS=true for the academic demonstration only. Offline demo accounts do not access the database.
+Student registration accepts any valid email address and requires a full name, eight-digit MAT number and password. It signs the student in immediately; subsequent sign-ins use email and password. The database retains the student’s self-reported name and MAT number and links them to their complaints and bookings. Staff can see the name and MAT number on complaint lists and details, and search by either field. A separate staff request creates a pending officer account without a JWT; only an administrator can approve and assign a department. Administrators are provisioned out of band. JWT permissions and account status are checked on every protected request. The three pre-created fictional assessment accounts may be enabled with ALLOW_DEMO_LOGINS=true for the academic demonstration only. Offline demo accounts do not access the database.
 
 ## Data model
 
-- User: name, email (unique), passwordHash, studentId, role, emailVerifiedAt, staff approval status and assigned department reference.
-- EmailVerification: one-time challenge ID, keyed code hash, bcrypt password hash, expiry, attempts, resend count, and automatic 24-hour cleanup. No plaintext code is stored; a valid code is consumed atomically before account activation.
+- User: name, email (unique), passwordHash, studentId, role, staff approval status and assigned department reference.
 - Department: name (unique), description, location, categories, directBooking.
 - Complaint: student and department references, title, category, description, status, timestamped logs.
 - Slot: department reference, start, end, status, bookedBy user reference, optional complaint reference, purpose. Unique index on department + start and atomic compare-and-swap booking prevent two students taking the same slot. A cancelled booking returns its future slot to available; cancellation history is not retained in this MVP.
 
 ## API endpoint summary
 
-Health, login, registration, verification, resend and staff-request are public; all other endpoints require a Bearer JWT.
+Health, login, registration and staff-request are public; all other endpoints require a Bearer JWT.
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | /api/health | API health |
-| POST | /api/auth/register | Start UTG student email verification |
-| POST | /api/auth/verify | Consume valid code and activate account |
-| POST | /api/auth/resend | Send replacement code, subject to limits |
+| POST | /api/auth/register | Register student and issue a session |
 | POST | /api/auth/staff-request | Submit pending staff access request |
 | GET | /api/staff | Admin lists staff requests |
 | PATCH | /api/staff/:id | Admin approves, assigns office, declines or revokes |
@@ -62,9 +59,9 @@ Health, login, registration, verification, resend and staff-request are public; 
 | POST | /api/slots/:id/book | Student books an available slot |
 | POST | /api/slots/:id/cancel | Cancel future booking |
 
-## Email verification and staff approval
+## Student identity and staff approval
 
-Configure a verified sender in Brevo. In Render, set BREVO_SENDER_EMAIL to the verified sender address and BREVO_API_KEY to a dedicated API key (not an SMTP key). The backend uses Brevo’s HTTPS transactional email endpoint, so it works without SMTP ports. Never put the key in React or GitHub. Codes expire in 10 minutes; each code is limited to five attempts, resends are at least 60 seconds apart, and at most five sends per address per 24-hour window are permitted. Request-level IP rate limits also apply. Student registration deliberately fails closed if the sender is not configured. Staff requests do not require a student address; an administrator must independently confirm the applicant is a member of staff before assigning an office.
+Student names and MAT numbers are required and stored in their account. Since there is no email or university-record verification, these details are self-reported and should be checked against student records by authorized university staff before sensitive actions. No email service, OTP or external sender configuration is required. Staff requests accept any valid email address, but an administrator must independently confirm the applicant is a member of staff before assigning an office. Authentication requests are rate-limited, passwords are bcrypt-hashed, and complaints are linked to the authenticated account on the server rather than trusting student identity sent in a complaint form.
 
 ## Deployment
 
